@@ -95,7 +95,12 @@
         if (e.data instanceof ArrayBuffer) return playChunk(e.data);   // output_audio.delta, already decoded
         const msg = JSON.parse(e.data);
         switch (msg.type) {
-          case "session.created":  await startMic(); stopBtn.disabled = false; setState("listening", `listening · call ${msg.call_id}`); break;
+          case "session.created":
+            try { await startMic(); } catch (err) {        // mic denied/missing: say so and hang up, don't leave the call running
+              stopMic(); addLine("error", `microphone ${err.name}: ${err.message}`, true);
+              setState("idle", "no microphone — hanging up"); ws.send(JSON.stringify({ type: "session.close" })); break;
+            }
+            stopBtn.disabled = false; setState("listening", `listening · call ${msg.call_id}`); break;
           case "agent_start_talking": setState("speaking"); break;
           case "agent_stop_talking":  if (state !== "interrupting") setState("listening"); break;
           case "interruption":        flushPlayback(); setState("interrupting", "you interrupted — go ahead");
@@ -106,7 +111,8 @@
           case "error":               setState("idle", `error ${msg.code}: ${msg.message}`); break;
         }
       };
-      ws.onclose = () => { stopMic(); flushPlayback(); startBtn.disabled = false; stopBtn.disabled = true; if (state !== "idle") setState("idle"); };
+      ws.onclose = () => { stopMic(); flushPlayback(); ctx.close();   // drop this call's audio graph so its worklet can't feed the next call's socket
+                           startBtn.disabled = false; stopBtn.disabled = true; if (state !== "idle") setState("idle"); };
     };
     stopBtn.onclick = () => { ws && ws.send(JSON.stringify({ type: "session.close" })); };
   </script>

@@ -105,6 +105,10 @@ async def ws_agent(client: WebSocket) -> None:
                     if data.get("type") == "input_text.send":
                         await session.send_text(data["text"])
                     elif data.get("type") == "session.close":
+                        # polite hang-up: Silk answers session.closed, run() forwards it and returns
+                        # (which cancels this task); give up after 2 s if it never does
+                        await session.ws.send(json.dumps({"type": "session.close"}))
+                        await asyncio.sleep(2)
                         return
         except WebSocketDisconnect:
             return
@@ -118,7 +122,7 @@ async def ws_agent(client: WebSocket) -> None:
     await session.close()
     try:
         await client.close()
-    except RuntimeError:
+    except (RuntimeError, WebSocketDisconnect):
         pass
     print(f"[bridge] call {created['call_id']} ended")
 
