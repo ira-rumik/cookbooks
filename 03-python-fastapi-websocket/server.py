@@ -122,7 +122,7 @@ async def ws_agent(client: WebSocket) -> None:
     await session.close()
     try:
         await client.close()
-    except RuntimeError:
+    except (RuntimeError, WebSocketDisconnect):
         pass
     print(f"[bridge] call {created['call_id']} ended")
 
