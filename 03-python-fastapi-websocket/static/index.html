@@ -111,7 +111,8 @@
           case "error":               setState("idle", `error ${msg.code}: ${msg.message}`); break;
         }
       };
-      ws.onclose = () => { stopMic(); flushPlayback(); startBtn.disabled = false; stopBtn.disabled = true; if (state !== "idle") setState("idle"); };
+      ws.onclose = () => { stopMic(); flushPlayback(); ctx.close();   // drop this call's audio graph so its worklet can't feed the next call's socket
+                           startBtn.disabled = false; stopBtn.disabled = true; if (state !== "idle") setState("idle"); };
     };
     stopBtn.onclick = () => { ws && ws.send(JSON.stringify({ type: "session.close" })); };
   </script>
