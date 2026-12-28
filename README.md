@@ -28,6 +28,8 @@ Silk exposes two transports for a live call. Every cookbook here uses one of the
 | **Tier 3 — telephony** | | | |
 | 09 | [Twilio Media Streams](./09-twilio-media-streams) | WebSocket | Node/Express, TwiML `<Connect><Stream>`, μ-law 8 kHz ⇄ PCM 24 kHz bridge |
 | 10 | [Generic Node.js telephony bridge](./10-nodejs-telephony-bridge) | WebSocket | `ws`, dynamic resampling, adapters for Plivo, Exotel and raw PCM/SIP |
+| **Tier 4 — more backends** | | | |
+| 11 | [Java backend / Spring Boot](./11-java-springboot-websocket) | WebSocket | Spring Boot 4, Java 21, `java.net.http` WebSocket (browser bridge + token backend) |
 
 Supporting material:
 
